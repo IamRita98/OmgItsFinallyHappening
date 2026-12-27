@@ -75,6 +75,7 @@ public class Pathfinding : MonoBehaviour
 
     void StartPathfinding()
     {
+        //TODO: update pathfinding to include terrain costs-bug with enemy units not finding paths that respect costs
         while (cellsToSearch.Count > 0)
         {
             //sort by f cost and pop next lowest for cellsToSearch

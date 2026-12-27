@@ -45,7 +45,7 @@ public class EnemyActions : MonoBehaviour
     {
         print("Going into Move Enemy");
         bestTarget = GetPathingTarget();
-        if (needsToMove||actionType==ActionType.MOVING)
+        if (needsToMove||actionType==ActionType.MOVING)//check logic, could be a bug here
         {
             pf.FindPath(currentPos, (Vector2)bestTarget.transform.position);
             pathToTake = pf.path;
@@ -105,14 +105,15 @@ public class EnemyActions : MonoBehaviour
     }
     IEnumerator TryLerp()
     {
-        
+        //TODO make sure units cannot stack in the same grid
         int tilesMoved = 0;
         while (pathToTake.Count > 0)
         {
-            if (tilesMoved > unitStats.Movement.Value) break; //Enemy reached max movement--Using > instead of >= makes the enemy move their full movement despite us having logic that makes them stop 1 early elsewhere
+            
             if (pathToTake.Count < unitStats.AttackRange.Value && actionType == ActionType.ATTACKING) break; //Enemy reached their max attack range away from target
             Cell c = pathToTake[0];
             newPos = c.worldPosition;
+            if (tilesMoved +(int)c.cost> unitStats.Movement.Value) break; //Enemy reached max movement--Using > instead of >= makes the enemy move their full movement despite us having logic that makes them stop 1 early elsewhere
             lerp.SetValues(newPos);
             yield return StartCoroutine(lerp.LerpRoutine());
             //bool testB = true;
@@ -128,6 +129,7 @@ public class EnemyActions : MonoBehaviour
             //    yield return null;
             //}
             tilesMoved++;
+            tilesMoved += (int)c.cost;
             //transform.position = newPos;
             currentPos = newPos;
             pathToTake.Remove(pathToTake[0]);
