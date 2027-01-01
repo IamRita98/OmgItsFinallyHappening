@@ -126,10 +126,5 @@ public class GameStateManager : MonoBehaviour
         {
                 enemyUnits[idx].GetComponent<EnemyActions>().MoveEnemy();   
         }
-            
-        //Move
-        //Wait until first unit has finished moving before continuing Loop
-        //After movement is finished this enemy Attacks
-        //StartPlayerPhase/EndEnemyPhase
     }
 }
