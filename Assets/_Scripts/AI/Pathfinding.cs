@@ -96,11 +96,12 @@ public class Pathfinding : MonoBehaviour
                 {
                     potentialNeighbour.bestNeighbour = cellToSearch;
                     ReconstructPath(potentialNeighbour); //Later will add neighbour to connection and make child then run Pathfinding
+                    //Debug.Log("Goal Pos: " + goalPos);
                     return;
                 }
                 if (cellsSearched.Contains(potentialNeighbour) || cellToSearch == null) continue;
 
-                float tempG = Mathf.Round(1 + cellToSearch.G + cellToSearch.cost);
+                float tempG = Mathf.Round(1 + potentialNeighbour.G + potentialNeighbour.cost);
                 if (!cellsToSearch.Contains(potentialNeighbour) || tempG < potentialNeighbour.G)
                 {
                     potentialNeighbour.G = tempG; //Later this will change based on what type of tile the neighbour is
@@ -108,22 +109,25 @@ public class Pathfinding : MonoBehaviour
                     potentialNeighbour.F = potentialNeighbour.G + potentialNeighbour.H;
                     potentialNeighbour.bestNeighbour = cellToSearch;
 
+/*                    Debug.Log(potentialNeighbour.G);
+                    Debug.Log(potentialNeighbour.worldPosition);*/
 
                     if (!cellsToSearch.Contains(potentialNeighbour)) cellsToSearch.Add(potentialNeighbour);
                 }
+                
             }
         }
     }
 
     void ReconstructPath(Cell currentCell)
     {
-        Debug.Log("backtracking");
+        //Debug.Log("backtracking");
         currentCell = currentCell.bestNeighbour;
         path = new List<Cell>() { currentCell };
 
         while (currentCell.bestNeighbour != null)
         {
-            print(currentCell.worldPosition);
+            //print(currentCell.worldPosition);
             currentCell = currentCell.bestNeighbour;
             path.Add(currentCell);
         }
@@ -147,7 +151,6 @@ public class Pathfinding : MonoBehaviour
     {
         
         Vector2 currentWorldPos = mapStartPos;
-        float sphereRadius = 2.0f;
         for (int x = 0; x <= mapSizeX; x++)
         {
             for (int y = 0; y <= mapSizeY; y++)
@@ -155,16 +158,11 @@ public class Pathfinding : MonoBehaviour
                 Vector2 t = new Vector2(Mathf.Round(mapStartPos.x + x), Mathf.Round(mapStartPos.y + y));
                 currentWorldPos = t;
                 TileBehaviour.TypeOfTile typeOfTilep = TileBehaviour.TypeOfTile.NORMAL;
-                //Collider[] GOs=Physics.OverlapSphere(currentWorldPos, sphereRadius,0,QueryTriggerInteraction.Collide);
-                RaycastHit2D hit=Physics2D.Raycast(currentWorldPos, Vector2.up, sphereRadius);
-                //Physics.Raycast(new Ray(new Vector3(currentWorldPos.x,currentWorldPos.y,-1f), Vector3.forward), out RaycastHit hit, sphereRadius,7,QueryTriggerInteraction.Collide);
-                if(hit.collider!=null && hit.collider.gameObject.layer==LayerMask.NameToLayer("Tilemap"))
-                {
-                    hit.collider.gameObject.TryGetComponent(out TileBehaviour tileB);
-                    if(tileB!=null)typeOfTilep = tileB.difficulty;
-                    Debug.Log($"Successfully detected a tile: {hit.collider.gameObject.name}");
-                }
-                
+
+                Collider2D hit = Physics2D.OverlapPoint(currentWorldPos, LayerMask.GetMask("Tilemap"));
+                if (hit != null && hit.TryGetComponent(out TileBehaviour tileB))
+                    typeOfTilep = tileB.difficulty;
+
                 float cost = 0;
                 switch (typeOfTilep)
                 {
@@ -178,7 +176,7 @@ public class Pathfinding : MonoBehaviour
                         cost = 1000;
                         break;
                 }
-                Debug.Log("cost:" + cost);
+                //Debug.Log("cost:" + cost);
 
                 //use Physics.OverlapSphere(currentWorldPos, sphereRadius,layermask if needed) to get a list of objects here
                 //we are aiming to get the tile object specifically and get its name

@@ -14,8 +14,8 @@ public class EnemyActions : MonoBehaviour
         //add more as needed
     }
     public ActionType actionType;
-    public GameObject target1;
-    public GameObject target2;
+/*    public GameObject target1;
+    public GameObject target2;*/
     Pathfinding pf;
     UnitStatSheet unitStats;
     public bool enemyTurn=false;
@@ -25,7 +25,7 @@ public class EnemyActions : MonoBehaviour
     bool isMoving=false;
     int effectiveRange;
     public bool needsToMove = false;
-    GameObject bestTarget;
+    public GameObject bestTarget;
     Lerping lerp;
 
     public static event Action EndedThisEnemyUnitTurn;
@@ -68,7 +68,8 @@ public class EnemyActions : MonoBehaviour
         print("Going into Pathing target");
         int closestDistance = int.MaxValue;
         GameObject closestUnit = gameObject;
-        foreach (GameObject playerUnit in GameStateManager.Instance.playerUnits)
+        //Pathfinder to each Player Unit > Find best target of units in range
+        foreach (GameObject playerUnit in GameStateManager.Instance.playerUnits) 
         {
             float tempDist = pf.ManhattanDistance(transform.position, playerUnit.transform.position);
             if (tempDist < closestDistance)
