@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using System;
+[System.Serializable]
 
 public class EnemyActions : MonoBehaviour
 {
@@ -27,6 +28,7 @@ public class EnemyActions : MonoBehaviour
     public bool needsToMove = false;
     public GameObject bestTarget;
     Lerping lerp;
+    private List<GameObject> unitsInRange=new List<GameObject>();
 
     public static event Action EndedThisEnemyUnitTurn;
     private void Awake()
@@ -68,24 +70,37 @@ public class EnemyActions : MonoBehaviour
         print("Going into Pathing target");
         int closestDistance = int.MaxValue;
         GameObject closestUnit = gameObject;
-        //Pathfinder to each Player Unit > Find best target of units in range
-        foreach (GameObject playerUnit in GameStateManager.Instance.playerUnits) 
+        //Pathfind to each Player Unit > Find best target of units in range
+        //List<Tuple<int,List<Cell>>> costAndPathsPairs=new List<Tuple<int,List<Cell>>>();
+        List<(int cost, List<Cell> path)>costAndPathsPairs=new List<(int cost, List<Cell> path)>(); 
+        foreach (GameObject playerUnit in GameStateManager.Instance.playerUnits)
         {
-            float tempDist = pf.ManhattanDistance(transform.position, playerUnit.transform.position);
-            if (tempDist < closestDistance)
+            pf.FindPath(currentPos, playerUnit.transform.position);
+            costAndPathsPairs.Add((pf.maxCost,pf.path));
+            if (pf.maxCost <= effectiveRange)
             {
-                closestDistance = (int)tempDist;
-                closestUnit = playerUnit;
+                unitsInRange.Add(playerUnit);
+                //Eventually will add weights for unit prioritization (i.e: check for kills, check for max damage, check for types of units, etc.)
             }
         }
-        if (IsBestTargetInAttackRange(closestDistance))
+        //we can sort the list for high to low cost or low to high-cost paths, reverse line below for high to low
+        costAndPathsPairs.Sort((a,b)=>a.cost.CompareTo(b.cost));
+        if (unitsInRange.Count <= 0)
+        {//we have a bug if the list is empty, find a workaround
+            actionType = ActionType.MOVING;
+        }
+        else
         {
+            float distance = pf.ManhattanDistance(transform.position, unitsInRange[0].transform.position);
+            if(distance >unitStats.AttackRange.Value)needsToMove=true;
+            else needsToMove=false;
+            actionType = ActionType.ATTACKING;
+            
             //Prob add more detail to this later so that instead of it being true/false to attack or move it would instead still be false to move but true would
             //go on to the next step of logic checking whether they should attack or use an ability
-            actionType = ActionType.ATTACKING;
         }
-        else actionType = ActionType.MOVING;
-        return (closestUnit);
+        
+        return (unitsInRange[0]);//for now just returning first in list
     }
 
     bool IsBestTargetInAttackRange(int distance)
@@ -93,7 +108,7 @@ public class EnemyActions : MonoBehaviour
         print("Going into BestTarget");
         if (distance > unitStats.AttackRange.Value) needsToMove = true;
         else needsToMove = false;
-
+        
         if (distance <= effectiveRange) {
             return true; 
         }

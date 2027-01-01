@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 7672945407815930200}
   - component: {fileID: 1961185737965574040}
   - component: {fileID: -7161023068712571735}
+  - component: {fileID: 4760455308844536003}
   m_Layer: 0
   m_Name: MeleeEnemyUnit
   m_TagString: Enemy
@@ -210,6 +211,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33c7b8ce65397fb4aac1b86b7372d359, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pathfinding
+  maxCost: 0
   mapSizeX: 10
   mapSizeY: 10
   mapStartPos: {x: -4, y: -4}
@@ -226,10 +228,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyMovement
   actionType: 0
-  target1: {fileID: 0}
-  target2: {fileID: 0}
   enemyTurn: 0
   needsToMove: 0
+  bestTarget: {fileID: 0}
 --- !u!114 &-7161023068712571735
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -243,3 +244,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Lerping
   lerpTime: 0.15
+--- !u!114 &4760455308844536003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1861982293304617386}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 319374e9089ac4d4390180b03fd40cd3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PathHighlighter
+  showGrid: 1
+  showSearched: 0
+  showPath: 1
+  showCosts: 1
+  pathColor: {r: 0, g: 1, b: 1, a: 1}
