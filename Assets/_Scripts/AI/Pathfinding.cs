@@ -7,6 +7,7 @@ using static UnityEngine.GraphicsBuffer;
 
 
 
+
 public class Cell
 {
     public Vector2 worldPosition;
@@ -32,14 +33,18 @@ public class Cell
 
 public class Pathfinding : MonoBehaviour
 {
-
+    public IReadOnlyList<Cell> Grid => cells;
+    [System.NonSerialized] public List<Cell> lastSearched;
+    [System.NonSerialized] public List<Cell> lastPath;
+    [System.NonSerialized] public Vector2 lastGoal;
+    public int maxCost = 0;
     public int mapSizeX;
     public int mapSizeY;
     public Vector2 mapStartPos = Vector2.zero;
     List<Cell> cellsSearched;
     List<Cell> cellsToSearch;
     public List<Cell> path;
-
+    private LevelManager levelManager;
 
     Vector2 startPos;
     Vector2 goalPos;
@@ -50,7 +55,9 @@ public class Pathfinding : MonoBehaviour
 
     private void Start()
     {
+        levelManager=GameObject.FindWithTag("GameManager").GetComponent<LevelManager>();
         MakeGrid();
+       
     }
 
     public void FindPath(Vector2 startPosP, Vector2 endPos)
@@ -71,6 +78,9 @@ public class Pathfinding : MonoBehaviour
         cellsToSearch.Add(startingCell);
 
         StartPathfinding();
+        lastSearched = new List<Cell>(cellsSearched);
+        lastPath = new List<Cell>(path); // a copy, since TryLerp removes entries from path
+        lastGoal = goalPos;
     }
 
     void StartPathfinding()
@@ -124,7 +134,7 @@ public class Pathfinding : MonoBehaviour
         //Debug.Log("backtracking");
         currentCell = currentCell.bestNeighbour;
         path = new List<Cell>() { currentCell };
-
+        maxCost = (int)currentCell.G;
         while (currentCell.bestNeighbour != null)
         {
             //print(currentCell.worldPosition);
@@ -151,9 +161,9 @@ public class Pathfinding : MonoBehaviour
     {
         
         Vector2 currentWorldPos = mapStartPos;
-        for (int x = 0; x <= mapSizeX; x++)
+        for (int x = 0; x <= levelManager.level1X; x++)
         {
-            for (int y = 0; y <= mapSizeY; y++)
+            for (int y = 0; y <= levelManager.level1Y; y++)
             {
                 Vector2 t = new Vector2(Mathf.Round(mapStartPos.x + x), Mathf.Round(mapStartPos.y + y));
                 currentWorldPos = t;
